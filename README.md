@@ -1,4 +1,4 @@
-# freefall-hermes
+# skydrive-hermes
 
 让 [Hermes Agent](https://github.com/NousResearch/hermes-agent)（或任何终端用户）用**一句话**驱动 Linux 桌面的鼠标键盘——基于开源项目 [Freefall](https://github.com/walidboulanouar/freefall)（OpenAI Skydive 的开源平替，MIT 协议）。
 
@@ -20,7 +20,7 @@
 ## 安装
 
 ```bash
-git clone https://github.com/yuanchenglu/freefall-hermes && cd freefall-hermes
+git clone https://github.com/yuanchenglu/skydrive-hermes && cd skydrive-hermes
 bash install.sh        # 需要 cargo、uv、X11 桌面；国内可加 FF_PIP_MIRROR=<pypi镜像>
 # 模型密钥二选一：
 export OPENAI_COMPATIBLE_API_KEY=<你的视觉模型密钥>
@@ -30,7 +30,7 @@ export OPENAI_COMPATIBLE_API_KEY=<你的视觉模型密钥>
 给 Hermes 装上技能：
 
 ```bash
-hermes skills install https://raw.githubusercontent.com/yuanchenglu/freefall-hermes/main/skills/freefall-desktop/SKILL.md
+hermes skills install https://raw.githubusercontent.com/yuanchenglu/skydrive-hermes/main/skills/skydrive-desktop/SKILL.md
 ```
 
 ## 使用
