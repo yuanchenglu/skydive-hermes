@@ -21,17 +21,25 @@ done
 [ -n "$TASK" ] || { echo "用法: ff \"任务描述\" [--demo] [--seconds N]"; exit 1; }
 [ -x "$BIN" ] && [ -x "$BRAIN" ] || { echo "未安装，先跑 install.sh"; exit 1; }
 
-# 锁屏守卫（drive 模式）：锁屏时 XTEST 会打进密码框
+# 锁屏守卫（drive 模式）：锁屏时 XTEST 会打进密码框。
+# 判据用「锁屏窗口可见」而非 dde-lock 进程（该进程常驻，解锁也在 = 假阳性）。
 if [ "$MODE" = drive ]; then
-  if pgrep -x dde-lock >/dev/null 2>&1 || pgrep -x gnome-screensaver >/dev/null 2>&1 \
-     || pgrep -x xscreensaver-daemon >/dev/null 2>&1 || loginctl show-session \
-     "$(loginctl list-sessions --no-legend | awk 'NR==1{print $1}')" -p LockedHint 2>/dev/null | grep -q "yes"; then
-    echo "屏幕已锁定 —— 拒绝执行（输入会打进密码框）。请先解锁。"; exit 2
-  fi
+  S="$(loginctl list-sessions --no-legend | awk '$3=="bluth"||NR==1{print $1; exit}')"
+  LOCKED=""
+  [ -n "$(xdotool search --onlyvisible --class org.deepin.dde.lock 2>/dev/null)" ] && LOCKED=1
+  [ -n "$(xdotool search --onlyvisible --class gnome-screensaver 2>/dev/null)" ] && LOCKED=1
+  loginctl show-session "$S" -p LockedHint 2>/dev/null | grep -q "yes" && LOCKED=1
+  [ -n "$LOCKED" ] && { echo "屏幕已锁定 —— 拒绝执行（输入会打进密码框）。请先解锁。"; exit 2; }
+fi
+
+# 密钥：环境变量优先，其次 ~/.config/freefall/env（chmod 600，内容如 OPENAI_COMPATIBLE_API_KEY=sk-xxx）
+if [ -z "${OPENAI_COMPATIBLE_API_KEY:-}" ] && [ -f "$HOME/.config/freefall/env" ]; then
+  set -a; . "$HOME/.config/freefall/env"; set +a
 fi
 
 # 大脑没起就拉一个（模型与配置来自 ~/.config/freefall/config.toml）
 if ! ss -tln 2>/dev/null | grep -q 127.0.0.1:8765; then
+  [ -n "${OPENAI_COMPATIBLE_API_KEY:-}" ] || { echo "缺模型密钥：export OPENAI_COMPATIBLE_API_KEY=*** 或写 ~/.config/freefall/env"; exit 1; }
   echo ">> 启动大脑…"
   ( cd "$FREEFALL_HOME" && setsid "$BRAIN" serve --only-named-hosted \
       --provider "${FF_PROVIDER:-openai-compatible:qwen3-vl-plus}" \

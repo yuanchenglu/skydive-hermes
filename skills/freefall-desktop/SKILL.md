@@ -16,7 +16,8 @@ metadata:
 ## 前置
 
 - 已跑过 freefall-hermes 的 `install.sh`（装到 `$FREEFALL_HOME`，默认 `~/freefall`）
-- 环境变量 `OPENAI_COMPATIBLE_API_KEY`（规划模型密钥）+ `~/.config/freefall/config.toml` 指向可用端点
+- 规划模型密钥：`OPENAI_COMPATIBLE_API_KEY` 环境变量，或写进 `~/.config/freefall/env`（chmod 600）
+- `~/.config/freefall/config.toml` 的 base_urls 指向可用 OpenAI 兼容端点
 - 仅支持 X11 会话桌面；Wayland 未验证
 
 ## 用法

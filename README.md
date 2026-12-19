@@ -22,13 +22,15 @@
 ```bash
 git clone https://github.com/yuanchenglu/freefall-hermes && cd freefall-hermes
 bash install.sh        # 需要 cargo、uv、X11 桌面；国内可加 FF_PIP_MIRROR=<pypi镜像>
+# 模型密钥二选一：
 export OPENAI_COMPATIBLE_API_KEY=<你的视觉模型密钥>
+#   或 echo 'OPENAI_COMPATIBLE_API_KEY=sk-xxx' > ~/.config/freefall/env && chmod 600 ~/.config/freefall/env
 ```
 
 给 Hermes 装上技能：
 
 ```bash
-hermes skills install https://raw.githubusercontent.com/yuanchenglu/freefall-hermes/main/SKILL.md
+hermes skills install https://raw.githubusercontent.com/yuanchenglu/freefall-hermes/main/skills/freefall-desktop/SKILL.md
 ```
 
 ## 使用
