@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# ff — 用一句话驱动桌面 GUI（Freefall brain + X11 客户端的无头包装）。
+# 用法：ff "打开文件管理器并进入下载目录" [--seconds 90] [--demo(=dry-run)] [--mode M]
+# 安全：drive 前检测锁屏（锁屏上注入 = 往密码框打字），锁屏直接拒跑。
+# 急停：连按两下 Esc；你动鼠标键盘会自动暂停。
+set -euo pipefail
+FREEFALL_HOME="${FREEFALL_HOME:-$HOME/freefall}"
+BIN="$FREEFALL_HOME/clients/target/release/freefall-linux"
+BRAIN="$FREEFALL_HOME/.venv/bin/freefall"
+BRAIN_URL="ws://127.0.0.1:8765/v1/session"
+MODE=drive; SECONDS_CAP=90; TASK=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --seconds) SECONDS_CAP="$2"; shift 2;;
+    --mode) MODE="$2"; shift 2;;
+    --demo) MODE="dry-run"; shift;;
+    -h|--help) sed -n '2,6p' "$0"; exit 0;;
+    *) TASK="$1"; shift;;
+  esac
+done
+[ -n "$TASK" ] || { echo "用法: ff \"任务描述\" [--demo] [--seconds N]"; exit 1; }
+[ -x "$BIN" ] && [ -x "$BRAIN" ] || { echo "未安装，先跑 install.sh"; exit 1; }
+
+# 锁屏守卫（drive 模式）：锁屏时 XTEST 会打进密码框
+if [ "$MODE" = drive ]; then
+  if pgrep -x dde-lock >/dev/null 2>&1 || pgrep -x gnome-screensaver >/dev/null 2>&1 \
+     || pgrep -x xscreensaver-daemon >/dev/null 2>&1 || loginctl show-session \
+     "$(loginctl list-sessions --no-legend | awk 'NR==1{print $1}')" -p LockedHint 2>/dev/null | grep -q "yes"; then
+    echo "屏幕已锁定 —— 拒绝执行（输入会打进密码框）。请先解锁。"; exit 2
+  fi
+fi
+
+# 大脑没起就拉一个（模型与配置来自 ~/.config/freefall/config.toml）
+if ! ss -tln 2>/dev/null | grep -q 127.0.0.1:8765; then
+  echo ">> 启动大脑…"
+  ( cd "$FREEFALL_HOME" && setsid "$BRAIN" serve --only-named-hosted \
+      --provider "${FF_PROVIDER:-openai-compatible:qwen3-vl-plus}" \
+      --decider "${FF_DECIDER:-structured:openai-compatible:qwen3-vl-plus}" \
+      --runs-dir runs >> "$HOME/.config/freefall/serve.log" 2>&1 & )
+  for _ in $(seq 1 15); do sleep 1; ss -tln | grep -q 127.0.0.1:8765 && break; done
+  ss -tln | grep -q 127.0.0.1:8765 || { echo "大脑启动失败，看 ~/.config/freefall/serve.log"; exit 1; }
+fi
+
+cd "$FREEFALL_HOME"
+DISPLAY="${DISPLAY:-:0}" timeout $((SECONDS_CAP+30)) "$BIN" \
+  --brain "$BRAIN_URL" --text "$TASK" --mode "$MODE" --yes --seconds "$SECONDS_CAP" | tail -6
+echo "--- 耗时表 ---"
+"$BRAIN" replay runs/ 2>/dev/null | tail -8
