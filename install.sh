@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# skydrive-hermes 一键安装：
+# skydive-hermes 一键安装：
 #   1) 克隆上游 Freefall 并打上无头 drive 补丁
 #   2) 编译 Linux 客户端（绕开官方二进制的 glibc 2.39 门槛）
 #   3) 装 Python 大脑，写配置，装 ff 命令

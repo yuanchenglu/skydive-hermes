@@ -1,11 +1,11 @@
 ---
-name: skydrive-desktop
+name: skydive-desktop
 description: Use when 需要在 Linux/X11 桌面用 GUI 完成任务（开应用、点图标、输文字）。一条 `ff "任务"` 驱动真实鼠标键盘，比逐动作截图快约 10 倍。
 version: 1.0.0
 metadata:
   hermes:
     tags: [desktop, gui, x11, freefall]
-    homepage: https://github.com/yuanchenglu/skydrive-hermes
+    homepage: https://github.com/yuanchenglu/skydive-hermes
 ---
 
 # freefall 桌面驱动（ff 命令）
@@ -15,7 +15,7 @@ metadata:
 
 ## 前置
 
-- 已跑过 skydrive-hermes 的 `install.sh`（装到 `$FREEFALL_HOME`，默认 `~/freefall`）
+- 已跑过 skydive-hermes 的 `install.sh`（装到 `$FREEFALL_HOME`，默认 `~/freefall`）
 - 规划模型密钥：`OPENAI_COMPATIBLE_API_KEY` 环境变量，或写进 `~/.config/freefall/env`（chmod 600）
 - `~/.config/freefall/config.toml` 的 base_urls 指向可用 OpenAI 兼容端点
 - 仅支持 X11 会话桌面；Wayland 未验证
